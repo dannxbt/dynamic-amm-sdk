@@ -84,7 +84,11 @@
       "serialize-javascript": "7.0.3",
       "get-func-name": "2.0.2",
       "semver": "7.5.4",
-      "picomatch": "2.3.2"
+      "picomatch": "2.3.2",
+      "uuid": "9.0.1"
     }
+  },
+  "overrides": {
+    "uuid": "9.0.1"
   }
 }

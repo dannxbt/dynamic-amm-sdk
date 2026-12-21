@@ -50,6 +50,7 @@ jobs:
         with:
           toolchain: ${{ env.RUST_TOOLCHAIN_VERSION }}
           components: clippy
+          override: true
       # Cargo build cache
       - name: Cargo Cache
         uses: actions/cache@v4
