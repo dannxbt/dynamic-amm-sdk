@@ -32,7 +32,7 @@ jobs:
         uses: tj-actions/changed-files@v46.0.1
         with:
           files: |
-            ts-client
+            ts-client/**
 
   sdk_test:
     runs-on: ubuntu-latest

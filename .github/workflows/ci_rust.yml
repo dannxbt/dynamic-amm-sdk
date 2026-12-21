@@ -31,9 +31,11 @@ jobs:
         uses: tj-actions/changed-files@v46.0.1
         with:
           files: |
-            rust-client
-            programs
-            dynamic-amm-quote
+            rust-client/**
+            programs/**
+            dynamic-amm-quote/**
+            Cargo.lock
+            Cargo.toml
 
   rust-test:
     needs: changed_files_rust
