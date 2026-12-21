@@ -10,25 +10,39 @@ runs:
         path: |
           ~/.cache/solana/
           ~/.local/share/solana/
-        key: solana-${{ runner.os }}-v0000-${{ env.SOLANA_CLI_VERSION }}
+        key: solana-${{ runner.os }}-v0001-${{ env.SOLANA_CLI_VERSION }}
     - name: Install Solana
       shell: bash
       run: |
         set -euo pipefail
-        install_solana() {
-          curl --retry 5 --retry-all-errors --retry-delay 3 -sSfL "https://release.solana.com/v${SOLANA_CLI_VERSION}/install" | sh
+        BIN_DIR="$HOME/.local/share/solana/install/active_release/bin"
+        if [ -x "$BIN_DIR/solana-keygen" ]; then
+          echo "Using cached Solana ${SOLANA_CLI_VERSION}"
+          exit 0
+        fi
+
+        install_from_github() {
+          local target="x86_64-unknown-linux-gnu"
+          local archive="solana-release-${target}.tar.bz2"
+          local url="https://github.com/solana-labs/solana/releases/download/v${SOLANA_CLI_VERSION}/${archive}"
+          local tmp
+          tmp="$(mktemp -d)"
+          curl --retry 5 --retry-all-errors --retry-delay 3 -fsSL "$url" -o "$tmp/$archive"
+          mkdir -p "$HOME/.local/share/solana/install/releases/${SOLANA_CLI_VERSION}"
+          tar -xjf "$tmp/$archive" -C "$HOME/.local/share/solana/install/releases/${SOLANA_CLI_VERSION}" --strip-components=1
+          ln -sfn "$HOME/.local/share/solana/install/releases/${SOLANA_CLI_VERSION}" "$HOME/.local/share/solana/install/active_release"
+          rm -rf "$tmp"
         }
-        for attempt in 1 2 3 4 5; do
-          if install_solana; then
-            break
-          fi
-          if [ "$attempt" -eq 5 ]; then
-            echo "Solana installer failed after ${attempt} attempts"
-            exit 1
-          fi
-          sleep $((attempt * 5))
-        done
-        test -x "$HOME/.local/share/solana/install/active_release/bin/solana-keygen"
+
+        install_from_release_site() {
+          curl --retry 3 --retry-all-errors --retry-delay 3 -sSfL "https://release.solana.com/v${SOLANA_CLI_VERSION}/install" | sh
+        }
+
+        if ! install_from_github; then
+          echo "GitHub release download failed; falling back to release.solana.com"
+          install_from_release_site
+        fi
+        test -x "$BIN_DIR/solana-keygen"
     - run: echo "$HOME/.local/share/solana/install/active_release/bin/" >> $GITHUB_PATH
       shell: bash
     - run: solana-keygen new --no-bip39-passphrase
